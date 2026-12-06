@@ -1,0 +1,15 @@
+# Files Git should NOT track.
+# One pattern per line. Lines starting with # are comments.
+
+# macOS creates these folder-settings files automatically
+.DS_Store
+
+# Backups of your REAL data. This project is public, so these must never be committed.
+backups/
+*.backup.json
+
+# Old single-file mockup (not part of the project)
+personal-hub-mockup.html
+
+# Added later if you ever use Node tools
+node_modules/
