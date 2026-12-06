@@ -47,7 +47,13 @@
       </button>
     </nav>
 
-    <p class="sidebar-foot">Learning plan · Week 1 of 12</p>
+    <div class="sidebar-foot">
+      <button class="foot-btn" data-action="open-data">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        Data &amp; backup
+      </button>
+      <p>Learning plan · Week 1 of 12</p>
+    </div>
   </aside>
 
   <!-- ====================================================================
@@ -70,6 +76,18 @@
           <div class="card">
             <div class="card-head"><h2>Top 3 for today</h2><span class="count" id="top3-count"></span></div>
             <ul class="list" id="top3-list"></ul>
+            <!-- Shown only while you have fewer than 3. The JS hides it at 3. -->
+            <form class="add-form" id="top3-form">
+              <input class="field" type="text" id="top3-input" aria-label="Add something to today's Top 3" placeholder="Add to today's Top 3…" autocomplete="off">
+              <select class="field select" id="top3-mins" aria-label="Rough time needed">
+                <option value="5">5 min</option>
+                <option value="15" selected>15 min</option>
+                <option value="25">25 min</option>
+                <option value="45">45 min</option>
+                <option value="60">1 hr</option>
+              </select>
+              <button class="btn btn-ghost" type="submit">Add</button>
+            </form>
           </div>
         </div>
 
@@ -94,6 +112,7 @@
         <p class="eyebrow">Checklist</p>
         <h1>Everything in its place</h1>
         <p class="muted">Check things off. Add something when it pops into your head.</p>
+        <div><button class="btn btn-ghost" data-action="open-data" data-focus="import">Import from Obsidian</button></div>
       </header>
       <div class="cards-2" id="checklist-cards"></div>
     </section>
@@ -154,6 +173,54 @@
 
   </main>
 </div>
+
+<!-- ======================================================================
+     DATA & BACKUP PANEL
+     A <dialog> is a built-in pop-up. app.js opens and closes it.
+     ====================================================================== -->
+<dialog id="data-dialog" aria-labelledby="data-title">
+  <div class="dialog-body">
+    <div class="card-head">
+      <h2 id="data-title">Data &amp; backup</h2>
+      <button class="icon-btn" data-action="close-data" aria-label="Close">×</button>
+    </div>
+    <p class="muted">Everything is saved in this browser only. It never leaves your computer. If you clear your browser's site data, it's gone, so download a backup now and then.</p>
+
+    <section class="dialog-section">
+      <h3>Backup</h3>
+      <div class="btn-row">
+        <button class="btn" data-action="download-backup">Download backup</button>
+        <button class="btn btn-ghost" data-action="restore-click">Restore from file…</button>
+        <input type="file" id="restore-file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
+    <section class="dialog-section">
+      <h3><label for="import-text">Import from Obsidian</label></h3>
+      <p class="muted">Paste checklist lines, like <code>- [ ] Call dentist</code>. Done items (<code>- [x]</code>) come in as done.</p>
+      <textarea class="field" id="import-text" placeholder="- [ ] Call dentist&#10;- [x] Send invoice"></textarea>
+      <div class="btn-row">
+        <select class="field select" id="import-category" aria-label="Add them to this category"></select>
+        <button class="btn" data-action="import-md">Import</button>
+      </div>
+      <p class="muted" id="import-result" role="status"></p>
+    </section>
+
+    <section class="dialog-section">
+      <h3><label for="name-input">Greeting name</label></h3>
+      <input class="field" type="text" id="name-input" placeholder="Your name" autocomplete="off">
+    </section>
+
+    <section class="dialog-section">
+      <h3>Start over</h3>
+      <p class="muted">Both ask before changing anything.</p>
+      <div class="btn-row">
+        <button class="btn btn-ghost" data-action="start-fresh">Start fresh (empty)</button>
+        <button class="btn btn-ghost" data-action="reset-sample">Reset to sample data</button>
+      </div>
+    </section>
+  </div>
+</dialog>
 
 <script src="app.js"></script>
 </body>
