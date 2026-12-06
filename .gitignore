@@ -8,6 +8,9 @@
 backups/
 *.backup.json
 
+# Private working files (real tasks, work details). Never commit these.
+private/
+
 # Old single-file mockup (not part of the project)
 personal-hub-mockup.html
 
