@@ -84,3 +84,17 @@ A short record of product and technical decisions: what was chosen, why, and wha
 - **Why:** Losing a thought I just wrote down would defeat the purpose of a brain dump.
 - **Alternatives:** Save only when I press a button.
 - **Trade-off / revisit when:** None noticed so far.
+
+## D11. Reminders stays the capture tool; the Hub is for choosing
+- **Date:** 2026-12-08
+- **Decision:** Apple Reminders keeps being where tasks get captured (it syncs across phone and Mac). The Hub adds a Backlog that I fill by pasting lines from Reminders, and later slices let me pick a few into Today.
+- **Why:** Reminders already syncs; the Hub doesn't (yet). Rebuilding capture+sync in the Hub is a bigger project than this slice needs. Pasting is simple, private, and good enough to start.
+- **Alternatives:** Build live sync with Reminders now; capture new tasks directly in the Hub from day one.
+- **Trade-off / revisit when:** Still a manual, one-way paste, same as the Obsidian import (D9). Revisit when capture-in-hub or phone/Mac sync becomes a real slice.
+
+## D12. Backlog items carry a `status` field from the start
+- **Date:** 2026-12-08
+- **Decision:** Each backlog item is saved as `{ id, text, status, createdAt }`, with `status` one of `"backlog"`, `"today"` or `"done"`, instead of just living in a `backlog` list.
+- **Why:** The planned next slices (pick into Today, send back to Backlog) and a future kanban view all need to know an item's status. Choosing the shape now means later slices just change `status`, with no migration.
+- **Alternatives:** Keep status implicit by which list an item sits in (a `backlog` array vs. a `today` array), and move items between arrays.
+- **Trade-off / revisit when:** One more field to keep in sync than a bare list. Revisit if the status values need to grow beyond backlog/today/done.
