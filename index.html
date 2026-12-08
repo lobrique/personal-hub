@@ -89,6 +89,14 @@
               <button class="btn btn-ghost" type="submit">Add</button>
             </form>
           </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Backlog</h2><span class="count" id="backlog-count"></span></div>
+            <p class="muted">Paste lines from Reminders, one task per line.</p>
+            <textarea class="field" id="backlog-input" aria-label="Paste backlog lines" placeholder="Renew passport&#10;Call the bank…"></textarea>
+            <div style="margin-top: 8px"><button class="btn btn-ghost" id="backlog-add-btn">Add to backlog</button></div>
+            <ul class="list" id="backlog-list" style="margin-top: 12px"></ul>
+          </div>
         </div>
 
         <!-- The progress ring is static HTML; updateRing() changes the numbers -->

@@ -53,6 +53,15 @@ function sampleData() {
       { id: 3, text: "Book the dentist appointment",                mins: 5,  completedAt: null },
     ],
 
+    // Backlog: everything captured in Reminders, waiting to be picked for Today.
+    // `status` is "backlog", "today" or "done" so later slices (kanban, Today sync)
+    // can reuse these items without reshaping the data again.
+    backlog: [
+      { id: 91, text: "Renew passport", status: "backlog", createdAt: daysAgo(3) },
+      { id: 92, text: "Look up flight options for the offsite", status: "backlog", createdAt: daysAgo(2) },
+      { id: 93, text: "Call the bank about the lost card", status: "backlog", createdAt: daysAgo(1) },
+    ],
+
     // Checklist: an object where each key is a category and each value is a list of items.
     checklist: {
       Learning: [
@@ -118,6 +127,7 @@ function emptyData() {
   return {
     ...sample,
     top3: [],
+    backlog: [],
     parking: [],
     checklist: Object.fromEntries(Object.keys(sample.checklist).map(category => [category, []])),
     streak: { days: 0, studiedToday: false },
@@ -148,7 +158,7 @@ const DATA_VERSION = 2;
 
 // Which parts of `state` to save. We leave out `view` and `drafts`,
 // because those aren't worth keeping.
-const SAVED_KEYS = ["name", "nextId", "dump", "archive", "top3", "checklist", "streak", "habits", "finance", "lessons", "parking"];
+const SAVED_KEYS = ["name", "nextId", "dump", "archive", "top3", "backlog", "checklist", "streak", "habits", "finance", "lessons", "parking"];
 
 // Today's date as text, like "2026-12-06". Used to spot when a new day has started.
 const todayString = () => new Date().toLocaleDateString("en-CA");
@@ -198,6 +208,7 @@ const CHECKS = {
   dump:      (v) => typeof v === "string",
   archive:   isList,
   top3:      isList,
+  backlog:   isList,
   lessons:   isList,
   parking:   isList,
   checklist: (v) => v && typeof v === "object" && !Array.isArray(v) && Object.values(v).every(isList),
@@ -338,6 +349,19 @@ function renderToday() {
   updateRing();
 }
 
+// ----- BACKLOG -----
+// Everything captured in Reminders, pasted in here and waiting to be picked for Today.
+function renderBacklog() {
+  $("#backlog-count").textContent = state.backlog.length ? `${state.backlog.length} waiting` : "";
+  $("#backlog-list").innerHTML = state.backlog.length
+    ? state.backlog.map(item => `
+        <li class="park-item">
+          <span>${esc(item.text)}</span>
+          <button class="icon-btn" data-action="remove-backlog" data-id="${item.id}" aria-label="Remove: ${esc(item.text)}">×</button>
+        </li>`).join("")
+    : `<li class="empty">Nothing in the backlog. Paste some lines from Reminders above.</li>`;
+}
+
 // The weekly ring counts tasks from the last 7 days: everything still open, plus everything
 // finished in the last week (Top 3, archive and checklist). It's an SVG circle:
 // we draw only part of the outline by changing stroke-dashoffset.
@@ -459,6 +483,7 @@ function renderPlanner() {
 // Redraw everything. Cheap, because the page is small.
 function render() {
   renderToday();
+  renderBacklog();
   renderChecklist();
   renderProgress();
   renderLearning();
@@ -603,6 +628,7 @@ document.addEventListener("click", (event) => {
     case "toggle-habit":   { const h = state.habits.find(h => h.id === id); h.days[TODAY_INDEX] = !h.days[TODAY_INDEX]; break; }
     case "add-savings":    state.finance.saved = Math.min(state.finance.saved + 100, state.finance.goal); break;
     case "remove-park":    state.parking = state.parking.filter(p => p.id !== id); break;
+    case "remove-backlog": state.backlog = state.backlog.filter(i => i.id !== id); break;
     case "remove-item":    removeItem(btn.dataset.list, id); break;
 
     // Data & backup panel (these don't change `state` directly, so they return early)
@@ -663,6 +689,17 @@ $("#top3-form").addEventListener("submit", (event) => {
   input.value = "";
   update();
   input.focus();
+});
+
+// Backlog: each non-empty pasted line becomes a backlog item, newest on top.
+// Same idea as the brain-dump "park" button (see line ~690), but these items
+// stay in the backlog until a later slice picks them for Today.
+$("#backlog-add-btn").addEventListener("click", () => {
+  const lines = $("#backlog-input").value.split("\n").map(l => l.trim()).filter(Boolean);
+  lines.forEach(text => state.backlog.unshift({ id: newId(), text, status: "backlog", createdAt: new Date().toISOString() }));
+  $("#backlog-input").value = "";
+  update();
+  $("#backlog-input").focus();
 });
 
 function toggleStudied() {
